@@ -1,18 +1,61 @@
+import { useState } from "react";
+import { TRACKS_DATA } from "./constants/tracks";
 function App() {
+  const [tracks] = useState(TRACKS_DATA);
+  const [currentTrackIndex, setCurrentTrackIndex] = useState(0);
+
+  const currentTrack = tracks[currentTrackIndex];
   return (
     <div className="player-layout">
       {/* Левая колонка: Плейлист */}
       <aside className="player-sidebar">
         <h2>Моя медиатека</h2>
-        {/* Здесь будет список треков */}
+        <div
+          className="tracks-list"
+          style={{
+            marginTop: "16px",
+            display: "flex",
+            flexDirection: "column",
+            gap: "8px",
+          }}
+        >
+          {tracks.map((track, index) => (
+            <button
+              key={track.id}
+              onClick={() => setCurrentTrackIndex(index)}
+              style={{
+                width: "100%",
+                padding: "10px",
+                textAlign: "left",
+                background:
+                  index === currentTrackIndex
+                    ? "var(--accent-color)"
+                    : "var(--bg-surface-hover)",
+                color: "#fff",
+                border: "none",
+                borderRadius: "6px",
+                cursor: "pointer",
+              }}
+            >
+              <strong>{track.title}</strong> — {track.artist}
+            </button>
+          ))}
+        </div>
       </aside>
 
       {/* Правая колонка: Экран плеера */}
       <main className="player-main">
         {/* Верхняя часть: Обложка + Будущий Визуализатор */}
         <section className="player-display">
-          <div className="track-info-placeholder">
-            <p>Визуализатор и Обложка</p>
+          <div className="track-info" style={{ textAlign: "center" }}>
+            <h2>Сейчас играет:</h2>
+            <h1 style={{ color: "var(--accent-color)", margin: "10px 0" }}>
+              {currentTrack.title}
+            </h1>
+            <p>Исполнитель: {currentTrack.artist}</p>
+            <p style={{ color: "var(--text-muted)" }}>
+              Жанр: {currentTrack.genre}
+            </p>
           </div>
         </section>
 
