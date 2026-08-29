@@ -56,43 +56,41 @@ export function useAudio(currentTrack, onTrackEnded) {
     };
   }, [volume]);
 
+// Эффект 2: Управление источником файла и состоянием воспроизведения
+  // Эффект 2: Управление источником файла и состоянием воспроизведения
   useEffect(() => {
     const audio = audioRef.current;
-
-    // Получаем чистое имя файла из URL, чтобы понять, изменился ли трек
     const currentSrc = window.location.origin + currentTrack.src;
-    // Шаг 1: Если трек действительно ИЗМЕНИЛСЯ, обновляем источник
+
+    // Если трек действительно изменился (ручным переключением или автоплеем)
     if (audio.src !== currentSrc) {
       audio.pause();
       audio.src = currentTrack.src;
       audio.load();
-      // Сбрасываем прогресс-бар в ноль при полной смене трека
-      setCurrentTime(0);
+      setCurrentTime(() => 0);
       setDuration(0);
+      
+      // ХАК ДЛЯ ИДЕАЛЬНОГО UX: принудительно включаем воспроизведение для нового трека!
+      setIsPlaying(true); 
     }
 
-    // Шаг 2: Синхронизируем состояние воспроизведения
+    // Синхронизация нативного плеера со стейтом
     if (isPlaying) {
       audio.play().catch((err) => {
-        console.log("Ошибка воспроизведения:", err);
+        console.log("Воспроизведение заблокировано или буфер не готов:", err);
         setIsPlaying(false);
       });
     } else {
       audio.pause();
     }
-    // Создаем функцию-обработчик для события окончания трека
-    const handleEnded = () => {
-      if (onTrackEnded) {
-        onTrackEnded();
-      }
-    };
-    // Подписываемся на событие окончания трека
-    audio.addEventListener("ended", handleEnded);
 
-    // Чистка при размонтировании
+    const handleEnded = () => {
+      if (onTrackEnded) onTrackEnded();
+    };
+
+    audio.addEventListener('ended', handleEnded);
     return () => {
-      audio.pause();
-      audio.removeEventListener("ended", handleEnded);
+      audio.removeEventListener('ended', handleEnded);
     };
   }, [currentTrack.src, isPlaying, onTrackEnded]);
   // Легкий изолированный эффект специально для синхронизации громкости

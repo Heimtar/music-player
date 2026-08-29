@@ -6,10 +6,19 @@ import { AudioVisualizer } from "./components/AudioVisualizer";
 function App() {
   const [tracks] = useState(TRACKS_DATA);
   const [currentTrackIndex, setCurrentTrackIndex] = useState(0);
+  
   const currentTrack = tracks[currentTrackIndex];
+
   const handleNext = () => {
     setCurrentTrackIndex((prevIndex) => (prevIndex + 1) % tracks.length);
   };
+
+  const handlePrev = () => {
+    setCurrentTrackIndex(
+      (prevIndex) => (prevIndex - 1 + tracks.length) % tracks.length,
+    );
+  };
+
   const {
     isPlaying,
     togglePlay,
@@ -23,12 +32,8 @@ function App() {
     toggleMute,
   } = useAudio(currentTrack, handleNext);
 
-  const handlePrev = () => {
-    setCurrentTrackIndex(
-      (prevIndex) => (prevIndex - 1 + tracks.length) % tracks.length,
-    );
-  };
-
+  // 3. Эффект автозапуска при ЛЮБОМ изменении активного трека (кликом или кнопкой)
+  
   // Функция перевода секунд в красивый формат 00:00
   const formatTime = (timeInSeconds) => {
     if (isNaN(timeInSeconds)) return "00:00";
