@@ -6,7 +6,7 @@ import { AudioVisualizer } from "./components/AudioVisualizer";
 function App() {
   const [tracks] = useState(TRACKS_DATA);
   const [currentTrackIndex, setCurrentTrackIndex] = useState(0);
-  
+
   const currentTrack = tracks[currentTrackIndex];
 
   const handleNext = () => {
@@ -33,7 +33,7 @@ function App() {
   } = useAudio(currentTrack, handleNext);
 
   // 3. Эффект автозапуска при ЛЮБОМ изменении активного трека (кликом или кнопкой)
-  
+
   // Функция перевода секунд в красивый формат 00:00
   const formatTime = (timeInSeconds) => {
     if (isNaN(timeInSeconds)) return "00:00";
@@ -101,8 +101,27 @@ function App() {
               borderRadius: "8px",
               backdropFilter: "blur(4px)",
               pointerEvents: "none", // Чтобы клики не перехватывались оверлеем
+              alignItems: "center", // ИСПРАВЛЕНО: CamelCase вместо дефиса
+              gap: "16px",
+              border: "1px solid rgba(255, 255, 255, 0.1)",
+              maxWidth: "calc(100% - 40px)", // Защита от вылезания на узких экранах
             }}
           >
+            <img 
+              src={currentTrack.cover} 
+              alt={currentTrack.title}
+              style={{
+                width: '50px',
+                height: '50px',
+                borderRadius: '6px',
+                objectFit: 'cover',
+                boxShadow: '0 4px 12px rgba(0,0,0,0.5)'
+              }}
+              onError={(e) => {
+                // Фолбэк-заглушка на случай, если картинка не найдена в папке public
+                e.target.src = 'https://placehold.co🎵';
+              }}
+            />
             <h2 style={{ fontSize: "18px", color: "var(--accent-color)" }}>
               {currentTrack.title}
             </h2>

@@ -91,3 +91,28 @@ body {
   border-radius: var(--border-radius);
   padding: 20px;
 }
+/* Адаптивность для мобильных экранов */
+@media (max-width: 768px) {
+  body {
+    height: auto;
+    padding: 16px;
+    align-items: flex-start;
+  }
+
+  .player-layout {
+    grid-template-columns: 1fr; /* Перестраиваем сетку в одну колонку */
+    height: auto;
+    min-height: 90vh;
+    width: 100%;
+    gap: 16px;
+    padding: 16px;
+  }
+
+  .player-sidebar {
+    max-height: 200px; /* Ограничиваем высоту плейлиста на мобилках, чтобы не скроллить весь экран */
+  }
+
+  .player-display {
+    min-height: 250px; /* Гарантируем место под Canvas и обложку */
+  }
+}
