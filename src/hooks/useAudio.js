@@ -11,7 +11,7 @@ export function useAudio(currentTrack, onTrackEnded) {
   const audioContextRef = useRef(null);
   const gainNodeRef = useRef(null);
   const sourceRef = useRef(null);
-
+  const analyserRef = useRef(null); // НОВЫЙ РЕФ ДЛЯ АНАЛИЗАТОРА ЧАСТОТ
   // Синхронизация источника звука при смене трека
   useEffect(() => {
     const audio = audioRef.current;
@@ -20,18 +20,26 @@ export function useAudio(currentTrack, onTrackEnded) {
       // Если цепь уже собрана, выходим, чтобы не плодить узлы
       if (audioContextRef.current) return;
 
+      // 1. Создаем узлы: Источник, Анализатор и Громкость
       const AudioContext = window.AudioContext || window.webkitAudioContext;
       const context = new AudioContext();
+      const source = context.createMediaElementSource(audio);
+      const analyser = context.createAnalyser();
       const gainNode = context.createGain();
 
-      const source = context.createMediaElementSource(audio);
+      // 2. Настраиваем анализатор (64 частотные полосы)
+      analyser.fftSize = 128;
 
-      source.connect(gainNode);
+      // 3. Собираем новую цепь: Источник -> Анализатор -> Громкость -> Динамики
+      source.connect(analyser);
+      analyser.connect(gainNode);
       gainNode.connect(context.destination);
 
       gainNode.gain.setValueAtTime(volume, context.currentTime);
 
+      // 4. Сохраняем все ссылки в рефы
       audioContextRef.current = context;
+      analyserRef.current = analyser; // Сохраняем анализатор
       gainNodeRef.current = gainNode;
       sourceRef.current = source;
     };
@@ -150,6 +158,7 @@ export function useAudio(currentTrack, onTrackEnded) {
     currentTime, // Экспортируем текущую секунду
     duration, // Экспортируем длительность файла
     handleSeek, // Экспортируем функцию перемотки
+    analyserRef, // ЭКСПОРТИРУЕМ РЕФ АНАЛИЗАТОРА
     audioRef,
   };
 }
