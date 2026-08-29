@@ -1,4 +1,3 @@
-// src/components/AudioVisualizer.jsx
 import { useEffect, useRef } from 'react';
 
 export function AudioVisualizer({ analyserRef, isPlaying }) {
@@ -35,7 +34,7 @@ export function AudioVisualizer({ analyserRef, isPlaying }) {
       // Заполняем буфер текущими частотами трека
       analyser.getByteFrequencyData(dataArray);
 
-      // Рисуем полупрозрачный фон для красивого эффекта "шлейфа" затухания (Motion Blur)
+      // Рисуем полупрозрачный фон для эффекта "шлейфа" затухания (Motion Blur)
       ctx.fillStyle = '#181818';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
@@ -47,7 +46,7 @@ export function AudioVisualizer({ analyserRef, isPlaying }) {
       for (let i = 0; i < bufferLength; i++) {
         barHeight = dataArray[i];
 
-        // Делаем градиент: чем выше столбик, тем ближе цвет к нашему акцентному зеленому
+        // Делаем градиент: чем выше столбик, тем ближе цвет к акцентному зеленому
         const red = barHeight + (25 * (i / bufferLength));
         const green = 185 * (barHeight / 255);
         const blue = 84;

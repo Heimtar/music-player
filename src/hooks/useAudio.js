@@ -3,7 +3,7 @@ import { useState, useEffect, useRef } from "react";
 export function useAudio(currentTrack, onTrackEnded) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [volume, setVolume] = useState(0.5); // Стейт громкости (50% по умолчанию)
-  // Новые сущности для режима Mute
+  // Сущности для режима Mute
   const [isMuted, setIsMuted] = useState(false);
   const prevVolumeRef = useRef(0.5);
   // Cтейты для таймлайна (в секундах)
@@ -14,7 +14,7 @@ export function useAudio(currentTrack, onTrackEnded) {
   const audioContextRef = useRef(null);
   const gainNodeRef = useRef(null);
   const sourceRef = useRef(null);
-  const analyserRef = useRef(null); // НОВЫЙ РЕФ ДЛЯ АНАЛИЗАТОРА ЧАСТОТ
+  const analyserRef = useRef(null);
 
   // Синхронизация источника звука при смене трека
   useEffect(() => {
@@ -57,7 +57,6 @@ export function useAudio(currentTrack, onTrackEnded) {
   }, [volume]);
 
 // Эффект 2: Управление источником файла и состоянием воспроизведения
-  // Эффект 2: Управление источником файла и состоянием воспроизведения
   useEffect(() => {
     const audio = audioRef.current;
     const currentSrc = window.location.origin + currentTrack.src;
@@ -70,7 +69,7 @@ export function useAudio(currentTrack, onTrackEnded) {
       setCurrentTime(() => 0);
       setDuration(0);
       
-      // ХАК ДЛЯ ИДЕАЛЬНОГО UX: принудительно включаем воспроизведение для нового трека!
+      // Принудительно включаем воспроизведение для нового трека
       setIsPlaying(true); 
     }
 
@@ -93,7 +92,7 @@ export function useAudio(currentTrack, onTrackEnded) {
       audio.removeEventListener('ended', handleEnded);
     };
   }, [currentTrack.src, isPlaying, onTrackEnded]);
-  // Легкий изолированный эффект специально для синхронизации громкости
+  // Изолированный эффект специально для синхронизации громкости
   useEffect(() => {
     audioRef.current.volume = volume;
   }, [volume]);
@@ -103,7 +102,7 @@ export function useAudio(currentTrack, onTrackEnded) {
     const targetVolume = isMuted ? 0 : volume; // Определяем целевую громкость для узла
     if (gainNodeRef.current && audioContextRef.current) {
       const ctxTime = audioContextRef.current.currentTime;
-      // Отменяем прошлые запланированные изменения громкости
+      // Отменяем прошлые изменения громкости
       gainNodeRef.current.gain.cancelScheduledValues(ctxTime);
       // За 0.05 секунды плавно переводим громкость на новое значение без хруста
       gainNodeRef.current.gain.linearRampToValueAtTime(
@@ -139,6 +138,7 @@ export function useAudio(currentTrack, onTrackEnded) {
       audio.removeEventListener("loadedmetadata", handleLoadedMetadata);
     };
   }, []); // Пустой массив, так как подписки вешаются один раз на вечный audioRef
+
   // Функция переключения Mute
   const toggleMute = () => {
     if (isMuted) {
@@ -175,12 +175,12 @@ export function useAudio(currentTrack, onTrackEnded) {
     togglePlay,
     volume,
     changeVolume,
-    isMuted, // Экспортируем флаг Mute
+    isMuted,
     toggleMute,
-    currentTime, // Экспортируем текущую секунду
-    duration, // Экспортируем длительность файла
-    handleSeek, // Экспортируем функцию перемотки
-    analyserRef, // ЭКСПОРТИРУЕМ РЕФ АНАЛИЗАТОРА
+    currentTime,
+    duration,
+    handleSeek,
+    analyserRef,
     audioRef,
   };
 }

@@ -34,7 +34,7 @@ function App() {
 
   // 3. Эффект автозапуска при ЛЮБОМ изменении активного трека (кликом или кнопкой)
 
-  // Функция перевода секунд в красивый формат 00:00
+  // Функция перевода секунд в формат 00:00
   const formatTime = (timeInSeconds) => {
     if (isNaN(timeInSeconds)) return "00:00";
     const minutes = Math.floor(timeInSeconds / 60);
@@ -89,7 +89,7 @@ function App() {
           {/* Интегрируем Canvas, передавая ему реф анализатора и стейт воспроизведения */}
           <AudioVisualizer analyserRef={analyserRef} isPlaying={isPlaying} />
 
-          {/* Накладываем метаданные поверх графика аккуратным оверлеем */}
+          {/* Накладываем метаданные поверх графика оверлеем */}
           <div
             className="track-info"
             style={{
@@ -101,7 +101,7 @@ function App() {
               borderRadius: "8px",
               backdropFilter: "blur(4px)",
               pointerEvents: "none", // Чтобы клики не перехватывались оверлеем
-              alignItems: "center", // ИСПРАВЛЕНО: CamelCase вместо дефиса
+              alignItems: "center",
               gap: "16px",
               border: "1px solid rgba(255, 255, 255, 0.1)",
               maxWidth: "calc(100% - 40px)", // Защита от вылезания на узких экранах
@@ -230,7 +230,7 @@ function App() {
             </button>
           </div>
 
-          {/* 3. Блок: Единственный и рабочий регулятор громкости с Mute */}
+          {/* 3. Блок: Регулятор громкости с Mute */}
           <div
             className="volume-control"
             style={{
