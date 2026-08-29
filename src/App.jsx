@@ -9,17 +9,22 @@ function App() {
   const handleNext = () => {
     setCurrentTrackIndex((prevIndex) => (prevIndex + 1) % tracks.length);
   };
-  const { isPlaying, togglePlay, volume, changeVolume } = useAudio(
-    currentTrack,
-    handleNext,
-  );
+  const { isPlaying, togglePlay, volume, changeVolume, currentTime, duration, handleSeek } =
+    useAudio(currentTrack, handleNext);
 
   const handlePrev = () => {
     setCurrentTrackIndex(
       (prevIndex) => (prevIndex - 1 + tracks.length) % tracks.length,
     );
   };
-
+  
+// Функция перевода секунд в красивый формат 00:00
+  const formatTime = (timeInSeconds) => {
+    if (isNaN(timeInSeconds)) return "00:00";
+    const minutes = Math.floor(timeInSeconds / 60);
+    const seconds = Math.floor(timeInSeconds % 60);
+    return `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+  };
   return (
     <div className="player-layout">
       {/* Левая колонка: Плейлист */}
@@ -76,6 +81,26 @@ function App() {
 
         {/* Нижняя часть: Кнопки управления */}
         <section className="player-controls">
+          {/* НОВЫЙ БЛОК: Слайдер прогресса трека */}
+          <div className="progress-container" style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
+            <span style={{ fontSize: '12px', color: 'var(--text-muted)', minWidth: '35px' }}>
+              {formatTime(currentTime)}
+            </span>
+            
+            <input 
+              type="range"
+              min="0"
+              max={duration || 100} // Фолбэк на 100, пока метаданные не загрузились
+              value={currentTime}
+              onChange={(e) => handleSeek(e.target.value)}
+              style={{ flex: 1, cursor: 'pointer', accentColor: 'var(--accent-color)' }}
+            />
+            
+            <span style={{ fontSize: '12px', color: 'var(--text-muted)', minWidth: '35px' }}>
+              {formatTime(duration)}
+            </span>
+          </div>
+          
           <div
             className="controls"
             style={{

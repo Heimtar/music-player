@@ -3,9 +3,11 @@ import { useState, useEffect, useRef } from "react";
 export function useAudio(currentTrack, onTrackEnded) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [volume, setVolume] = useState(0.5); // Стейт громкости (50% по умолчанию)
+  // Cтейты для таймлайна (в секундах)
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(0);
   // Инициализируем аудио-объект один раз на все время жизни хука
   const audioRef = useRef(new Audio());
-
   const audioContextRef = useRef(null);
   const gainNodeRef = useRef(null);
   const sourceRef = useRef(null);
@@ -15,7 +17,7 @@ export function useAudio(currentTrack, onTrackEnded) {
     const audio = audioRef.current;
 
     const initAudioEngine = () => {
-      // Жесткая защита: если цепь уже собрана, выходим, чтобы не плодить узлы
+      // Если цепь уже собрана, выходим, чтобы не плодить узлы
       if (audioContextRef.current) return;
 
       const AudioContext = window.AudioContext || window.webkitAudioContext;
@@ -52,6 +54,9 @@ export function useAudio(currentTrack, onTrackEnded) {
       audio.pause();
       audio.src = currentTrack.src;
       audio.load();
+      // Сбрасываем прогресс-бар в ноль при полной смене трека
+      setCurrentTime(0);
+      setDuration(0);
     }
 
     // Шаг 2: Синхронизируем состояние воспроизведения
@@ -99,6 +104,35 @@ export function useAudio(currentTrack, onTrackEnded) {
       audioRef.current.volume = volume;
     }
   }, [volume]);
+  // НОВЫЙ Эффект 4: Отслеживание времени воспроизведения и метаданных файла
+  useEffect(() => {
+    const audio = audioRef.current;
+
+    // Обновляем текущую секунду при проигрывании
+    const handleTimeUpdate = () => {
+      setCurrentTime(audio.currentTime);
+    };
+
+    // Запоминаем общую длительность трека, как только браузер её прочитает
+    const handleLoadedMetadata = () => {
+      setDuration(audio.duration);
+    };
+
+    audio.addEventListener("timeupdate", handleTimeUpdate);
+    audio.addEventListener("loadedmetadata", handleLoadedMetadata);
+
+    return () => {
+      audio.removeEventListener("timeupdate", handleTimeUpdate);
+      audio.removeEventListener("loadedmetadata", handleLoadedMetadata);
+    };
+  }, []); // Пустой массив, так как подписки вешаются один раз на вечный audioRef
+
+  // Функция ручной перемотки трека из интерфейса
+  const handleSeek = (value) => {
+    const newTime = parseFloat(value);
+    setCurrentTime(newTime);
+    audioRef.current.currentTime = newTime;
+  };
 
   // Функция переключения состояния
   const togglePlay = () => {
@@ -113,6 +147,9 @@ export function useAudio(currentTrack, onTrackEnded) {
     togglePlay,
     volume,
     changeVolume,
+    currentTime, // Экспортируем текущую секунду
+    duration, // Экспортируем длительность файла
+    handleSeek, // Экспортируем функцию перемотки
     audioRef,
   };
 }
