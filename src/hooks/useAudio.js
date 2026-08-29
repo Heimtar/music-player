@@ -6,9 +6,45 @@ export function useAudio(currentTrack, onTrackEnded) {
   // Инициализируем аудио-объект один раз на все время жизни хука
   const audioRef = useRef(new Audio());
 
+  const audioContextRef = useRef(null);
+  const gainNodeRef = useRef(null);
+  const sourceRef = useRef(null);
+
   // Синхронизация источника звука при смене трека
   useEffect(() => {
     const audio = audioRef.current;
+
+    const initAudioEngine = () => {
+      // Жесткая защита: если цепь уже собрана, выходим, чтобы не плодить узлы
+      if (audioContextRef.current) return;
+
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      const context = new AudioContext();
+      const gainNode = context.createGain();
+
+      const source = context.createMediaElementSource(audio);
+
+      source.connect(gainNode);
+      gainNode.connect(context.destination);
+
+      gainNode.gain.setValueAtTime(volume, context.currentTime);
+
+      audioContextRef.current = context;
+      gainNodeRef.current = gainNode;
+      sourceRef.current = source;
+    };
+
+    const handlePlay = () => initAudioEngine();
+    audio.addEventListener("play", handlePlay);
+
+    return () => {
+      audio.removeEventListener("play", handlePlay);
+    };
+  }, [volume]);
+
+  useEffect(() => {
+    const audio = audioRef.current;
+
     // Получаем чистое имя файла из URL, чтобы понять, изменился ли трек
     const currentSrc = window.location.origin + currentTrack.src;
     // Шаг 1: Если трек действительно ИЗМЕНИЛСЯ, обновляем источник
@@ -46,14 +82,30 @@ export function useAudio(currentTrack, onTrackEnded) {
   useEffect(() => {
     audioRef.current.volume = volume;
   }, [volume]);
+
+  // Эффект 3: Сглаживание громкости через GainNode
+  useEffect(() => {
+    if (gainNodeRef.current && audioContextRef.current) {
+      const { currentTime } = audioContextRef.current;
+      // Отменяем прошлые запланированные изменения громкости
+      gainNodeRef.current.gain.cancelScheduledValues(currentTime);
+      // За 0.05 секунды плавно переводим громкость на новое значение без хруста
+      gainNodeRef.current.gain.linearRampToValueAtTime(
+        volume,
+        currentTime + 0.05,
+      );
+    } else {
+      // Фолбэк на случай, если Web Audio API еще не инициализировался
+      audioRef.current.volume = volume;
+    }
+  }, [volume]);
+
   // Функция переключения состояния
   const togglePlay = () => {
     setIsPlaying((prev) => !prev);
   };
   const changeVolume = (value) => {
-    const numValue = parseFloat(value);
-    setVolume(numValue);
-    audioRef.current.volume = numValue;
+    setVolume(parseFloat(value));
   };
   return {
     isPlaying,

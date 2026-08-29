@@ -9,7 +9,10 @@ function App() {
   const handleNext = () => {
     setCurrentTrackIndex((prevIndex) => (prevIndex + 1) % tracks.length);
   };
-  const { isPlaying, togglePlay } = useAudio(currentTrack, handleNext);
+  const { isPlaying, togglePlay, volume, changeVolume } = useAudio(
+    currentTrack,
+    handleNext,
+  );
 
   const handlePrev = () => {
     setCurrentTrackIndex(
@@ -125,6 +128,33 @@ function App() {
             >
               Вперед ⏭
             </button>
+          </div>
+          {/* Новый блок регулятора громкости */}
+          <div
+            className="volume-control"
+            style={{
+              display: "flex",
+              justifyContent: "center",
+              alignItems: "center",
+              gap: "12px",
+              marginTop: "20px",
+            }}
+          >
+            <span style={{ fontSize: "14px", color: "var(--text-muted)" }}>
+              🔈
+            </span>
+            <input
+              type="range"
+              min="0"
+              max="1"
+              step="0.01"
+              value={volume}
+              onChange={(e) => changeVolume(e.target.value)}
+              style={{ cursor: "pointer", accentColor: "var(--accent-color)" }}
+            />
+            <span style={{ fontSize: "14px", color: "var(--text-muted)" }}>
+              🔊 ({Math.round(volume * 100)}%)
+            </span>
           </div>
         </section>
       </main>
