@@ -1,10 +1,14 @@
 import { useState } from "react";
 import { TRACKS_DATA } from "./constants/tracks";
+import { useAudio } from "./hooks/useAudio";
+
 function App() {
   const [tracks] = useState(TRACKS_DATA);
   const [currentTrackIndex, setCurrentTrackIndex] = useState(0);
 
   const currentTrack = tracks[currentTrackIndex];
+  const { isPlaying, togglePlay } = useAudio(currentTrack);
+
   return (
     <div className="player-layout">
       {/* Левая колонка: Плейлист */}
@@ -61,8 +65,24 @@ function App() {
 
         {/* Нижняя часть: Кнопки управления */}
         <section className="player-controls">
-          <div className="controls-placeholder">
-            <p>Панель управления (Play / Pause / Слайдеры)</p>
+          <div
+            className="controls"
+            style={{ display: "flex", justifyContent: "center", gap: "16px" }}
+          >
+            <button
+              onClick={togglePlay}
+              style={{
+                padding: "12px 24px",
+                background: "var(--accent-color)",
+                border: "none",
+                borderRadius: "20px",
+                color: "#fff",
+                fontWeight: "bold",
+                cursor: "pointer",
+              }}
+            >
+              {isPlaying ? "PAUSE" : "PLAY"}
+            </button>
           </div>
         </section>
       </main>
