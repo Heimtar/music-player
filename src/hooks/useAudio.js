@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 
-export function useAudio(currentTrack) {
+export function useAudio(currentTrack, onTrackEnded) {
   const [isPlaying, setIsPlaying] = useState(false);
 
   // Инициализируем аудио-объект один раз на все время жизни хука
@@ -27,12 +27,21 @@ export function useAudio(currentTrack) {
     } else {
       audio.pause();
     }
+// Создаем функцию-обработчик для события окончания трека
+    const handleEnded = () => {
+      if (onTrackEnded) {
+        onTrackEnded();
+      }
+    };
+    // Подписываемся на событие окончания трека
+    audio.addEventListener('ended', handleEnded);
 
     // Чистка при размонтировании
     return () => {
       audio.pause();
+      audio.removeEventListener('ended', handleEnded);
     };
-  }, [currentTrack.src, isPlaying]);
+  }, [currentTrack.src, isPlaying, onTrackEnded]);
 
   // Функция переключения состояния
   const togglePlay = () => {

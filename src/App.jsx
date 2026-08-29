@@ -5,12 +5,12 @@ import { useAudio } from "./hooks/useAudio";
 function App() {
   const [tracks] = useState(TRACKS_DATA);
   const [currentTrackIndex, setCurrentTrackIndex] = useState(0);
-
   const currentTrack = tracks[currentTrackIndex];
-  const { isPlaying, togglePlay } = useAudio(currentTrack);
   const handleNext = () => {
     setCurrentTrackIndex((prevIndex) => (prevIndex + 1) % tracks.length);
   };
+  const { isPlaying, togglePlay } = useAudio(currentTrack, handleNext);
+
   const handlePrev = () => {
     setCurrentTrackIndex(
       (prevIndex) => (prevIndex - 1 + tracks.length) % tracks.length,
