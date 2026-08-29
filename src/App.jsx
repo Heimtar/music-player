@@ -19,6 +19,8 @@ function App() {
     duration,
     handleSeek,
     analyserRef,
+    isMuted,
+    toggleMute,
   } = useAudio(currentTrack, handleNext);
 
   const handlePrev = () => {
@@ -75,29 +77,39 @@ function App() {
       {/* Правая колонка: Экран плеера */}
       <main className="player-main">
         {/* Верхняя часть: Обложка + Будущий Визуализатор */}
-        <section className="player-display" style={{ position: 'relative', overflow: 'hidden' }}>
+        <section
+          className="player-display"
+          style={{ position: "relative", overflow: "hidden" }}
+        >
           {/* Интегрируем Canvas, передавая ему реф анализатора и стейт воспроизведения */}
           <AudioVisualizer analyserRef={analyserRef} isPlaying={isPlaying} />
 
           {/* Накладываем метаданные поверх графика аккуратным оверлеем */}
-          <div className="track-info" style={{ 
-            position: 'absolute', 
-            bottom: '20px', 
-            left: '20px', 
-            background: 'rgba(0, 0, 0, 0.6)', 
-            padding: '12px 20px', 
-            borderRadius: '8px',
-            backdropFilter: 'blur(4px)',
-            pointerEvents: 'none' // Чтобы клики не перехватывались оверлеем
-          }}>
-            <h2 style={{ fontSize: '18px', color: 'var(--accent-color)' }}>{currentTrack.title}</h2>
-            <p style={{ fontSize: '14px', color: 'var(--text-muted)' }}>{currentTrack.artist}</p>
+          <div
+            className="track-info"
+            style={{
+              position: "absolute",
+              bottom: "20px",
+              left: "20px",
+              background: "rgba(0, 0, 0, 0.6)",
+              padding: "12px 20px",
+              borderRadius: "8px",
+              backdropFilter: "blur(4px)",
+              pointerEvents: "none", // Чтобы клики не перехватывались оверлеем
+            }}
+          >
+            <h2 style={{ fontSize: "18px", color: "var(--accent-color)" }}>
+              {currentTrack.title}
+            </h2>
+            <p style={{ fontSize: "14px", color: "var(--text-muted)" }}>
+              {currentTrack.artist}
+            </p>
           </div>
         </section>
 
         {/* Нижняя часть: Кнопки управления */}
         <section className="player-controls">
-          {/* НОВЫЙ БЛОК: Слайдер прогресса трека */}
+          {/* 1. Блок: Слайдер прогресса трека */}
           <div
             className="progress-container"
             style={{
@@ -116,11 +128,10 @@ function App() {
             >
               {formatTime(currentTime)}
             </span>
-
             <input
               type="range"
               min="0"
-              max={duration || 100} // Фолбэк на 100, пока метаданные не загрузились
+              max={duration || 100}
               value={currentTime}
               onChange={(e) => handleSeek(e.target.value)}
               style={{
@@ -129,7 +140,6 @@ function App() {
                 accentColor: "var(--accent-color)",
               }}
             />
-
             <span
               style={{
                 fontSize: "12px",
@@ -141,6 +151,7 @@ function App() {
             </span>
           </div>
 
+          {/* 2. Блок: Кнопки навигации */}
           <div
             className="controls"
             style={{
@@ -194,7 +205,8 @@ function App() {
               Вперед ⏭
             </button>
           </div>
-          {/* Новый блок регулятора громкости */}
+
+          {/* 3. Блок: Единственный и рабочий регулятор громкости с Mute */}
           <div
             className="volume-control"
             style={{
@@ -205,20 +217,38 @@ function App() {
               marginTop: "20px",
             }}
           >
-            <span style={{ fontSize: "14px", color: "var(--text-muted)" }}>
-              🔈
-            </span>
+            <button
+              onClick={toggleMute}
+              style={{
+                background: "none",
+                border: "none",
+                fontSize: "18px",
+                cursor: "pointer",
+                padding: "4px",
+                color: "#fff",
+              }}
+              title={isMuted ? "Включить звук" : "Выключить звук"}
+            >
+              {isMuted || volume === 0 ? "🔇" : volume < 0.4 ? "🔉" : "🔊"}
+            </button>
+
             <input
               type="range"
               min="0"
               max="1"
               step="0.01"
-              value={volume}
+              value={isMuted ? 0 : volume}
               onChange={(e) => changeVolume(e.target.value)}
               style={{ cursor: "pointer", accentColor: "var(--accent-color)" }}
             />
-            <span style={{ fontSize: "14px", color: "var(--text-muted)" }}>
-              🔊 ({Math.round(volume * 100)}%)
+            <span
+              style={{
+                fontSize: "14px",
+                color: "var(--text-muted)",
+                minWidth: "45px",
+              }}
+            >
+              {isMuted ? "0%" : `${Math.round(volume * 100)}%`}
             </span>
           </div>
         </section>
