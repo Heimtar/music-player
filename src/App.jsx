@@ -8,6 +8,14 @@ function App() {
 
   const currentTrack = tracks[currentTrackIndex];
   const { isPlaying, togglePlay } = useAudio(currentTrack);
+  const handleNext = () => {
+    setCurrentTrackIndex((prevIndex) => (prevIndex + 1) % tracks.length);
+  };
+  const handlePrev = () => {
+    setCurrentTrackIndex(
+      (prevIndex) => (prevIndex - 1 + tracks.length) % tracks.length,
+    );
+  };
 
   return (
     <div className="player-layout">
@@ -67,8 +75,27 @@ function App() {
         <section className="player-controls">
           <div
             className="controls"
-            style={{ display: "flex", justifyContent: "center", gap: "16px" }}
+            style={{
+              display: "flex",
+              justifyContent: "center",
+              alignItems: "center",
+              gap: "24px",
+            }}
           >
+            <button
+              onClick={handlePrev}
+              style={{
+                padding: "8px 16px",
+                background: "var(--bg-surface-hover)",
+                border: "none",
+                borderRadius: "6px",
+                color: "#fff",
+                cursor: "pointer",
+              }}
+            >
+              ⏮ Назад
+            </button>
+
             <button
               onClick={togglePlay}
               style={{
@@ -79,9 +106,24 @@ function App() {
                 color: "#fff",
                 fontWeight: "bold",
                 cursor: "pointer",
+                minWidth: "100px",
               }}
             >
               {isPlaying ? "PAUSE" : "PLAY"}
+            </button>
+
+            <button
+              onClick={handleNext}
+              style={{
+                padding: "8px 16px",
+                background: "var(--bg-surface-hover)",
+                border: "none",
+                borderRadius: "6px",
+                color: "#fff",
+                cursor: "pointer",
+              }}
+            >
+              Вперед ⏭
             </button>
           </div>
         </section>

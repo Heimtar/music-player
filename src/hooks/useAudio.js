@@ -34,19 +34,6 @@ export function useAudio(currentTrack) {
     };
   }, [currentTrack.src, isPlaying]);
 
-  // Эффект 2: Реагирование на нажатие кнопки Play/Pause
-  useEffect(() => {
-    const audio = audioRef.current;
-    if (isPlaying) {
-      audio.play().catch((err) => {
-        console.log("Автовоспроизведение заблокировано браузером:", err);
-        setIsPlaying(false);
-      });
-    } else {
-      audio.pause();
-    }
-  }, [isPlaying]);
-
   // Функция переключения состояния
   const togglePlay = () => {
     setIsPlaying((prev) => !prev);
